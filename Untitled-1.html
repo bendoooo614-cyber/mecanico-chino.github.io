@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Taller - Los Santos Custom</title>
+    <style>
+        :root {
+            --primary: #ffb400;
+            --primary-hover: #e09e00;
+            --bg: #121212;
+            --card-bg: #1e1e1e;
+            --text: #ffffff;
+            --muted: #aaaaaa;
+            --border: #333333;
+            --danger: #dc3545;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container { max-width: 1100px; margin: 0 auto; }
+
+        header {
+            text-align: center;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+        }
+
+        h1 { font-style: italic; text-transform: uppercase; margin: 0; color: var(--primary); }
+        h2 { color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center;}
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 900px) { .dashboard { grid-template-columns: 1fr; } }
+
+        .card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.7);
+            border: 1px solid var(--border);
+            height: fit-content;
+            margin-bottom: 20px;
+        }
+
+        /* IMAGEN DEL VEHÍCULO */
+        .vehicle-display {
+            width: 100%;
+            height: 220px;
+            background: #000;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 2px solid var(--border);
+        }
+
+        .vehicle-display img {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--primary);
+            text-transform: uppercase;
+            font-size: 0.85em;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            background: #2a2a2a;
+            border: 1px solid var(--border);
+            color: white;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 1em;
+        }
+
+        .check-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: center;
+            background: #2a2a2a;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            font-size: 0.85em;
+        }
+
+        .check-item input { width: auto; margin-right: 10px; margin-bottom: 0; }
+
+        .total-box {
+            background: var(--primary);
+            color: #000;
+            padding: 20px;
+            text-align: center;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        #total-amount { font-size: 2.5em; font-weight: bold; }
+
+        .btn-submit {
+            width: 100%;
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 1.1em;
+            font-weight: bold;
+            text-transform: uppercase;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 0.85em; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background: #2a2a2a; color: var(--primary); }
+
+        .ranking-item {
+            display: flex;
+            justify-content: space-between;
+            background: #2a2a2a;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .ranking-money { color: var(--primary); font-weight: bold; }
+
+        .admin-controls {
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 1px dashed #444;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn-admin {
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid #444;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.75em;
+            transition: 0.3s;
+        }
+
+        .btn-admin:hover { border-color: var(--primary); color: var(--primary); }
+        .btn-danger-admin:hover { border-color: var(--danger); color: var(--danger); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Los Santos Custom - Base de Datos</h1>
+        <p>Sistema de Gestión con Previsualización de Vehículos</p>
+    </header>
+
+    <div class="dashboard">
+        <div class="card">
+            <h2>Registrar Nuevo Trabajo</h2>
+            
+            <div class="vehicle-display">
+                <img id="vehicle-img" src="https://images.clothes.com/images/gtav/vehicles/T20.png" onerror="this.src='https://via.placeholder.com/300x150?text=Cargando+Vehiculo...'" alt="Previsualización">
+            </div>
+
+            <label for="employee">Mecánico (Nombre IC)</label>
+            <input type="text" id="employee" placeholder="Ej: Franklin_Clinton" required>
+
+            <label for="vehicle">Vehículo</label>
+            <select id="vehicle" onchange="updateVehicleUI()">
+                <option value="super:T20">Progen T20</option>
+                <option value="super:Zentorno">Pegassi Zentorno</option>
+                <option value="super:Adder">Truffade Adder</option>
+                <option value="deportivo:Elegy">Annis Elegy RH8</option>
+                <option value="deportivo:Kuruma">Karin Kuruma</option>
+                <option value="muscle:Dominator">Vapid Dominator</option>
+                <option value="sedan:Schafter">Benefactor Schafter</option>
+                <option value="moto:Bati">Pegassi Bati 801</option>
+                <option value="offroad:Kamacho">Canis Kamacho</option>
+            </select>
+
+            <label>Mejoras de Rendimiento</label>
+            <div class="check-group">
+                <div class="check-item"><input type="checkbox" class="mod" value="5000" onchange="calculate()"> Motor Niv. 1 ($5k)</div>
+                <div class="check-item"><input type="checkbox" class="mod" value="10000" onchange="calculate()"> Motor Niv. 2 ($10k)</div>
+                <div class="check-item"><input type="checkbox" class="mod" value="15000" onchange="calculate()"> Motor Niv. 3 ($15k)</div>
+                <div class="check-item"><input type="checkbox" class="mod" value="25000" onchange="calculate()"> Motor Niv. 4 ($25k)</div>
+                <div class="check-item"><input type="checkbox" class="mod" value="20000" onchange="calculate()"> Turbo ($20k)</div>
+                <div class="check-item"><input type="checkbox" class="mod" value="15000" onchange="calculate()"> Blindaje ($15k)</div>
+                <div class="check-item"><input type="checkbox" class="mod" value="12000" onchange="calculate()"> Transmisión ($12k)</div>
+            </div>
+
+            <label>Pintura y Estética</label>
+            <select id="cosmetics" onchange="calculate()">
+                <option value="0">Ninguno</option>
+                <option value="2000">Pintura Clásica ($2,000)</option>
+                <option value="4000">Pintura Metalizada ($4,000)</option>
+                <option value="5000">Vinilo ($5,000)</option>
+                <option value="3500">Llantas Lujo ($3,500)</option>
+            </select>
+
+            <div class="total-box">
+                <div>TOTAL A COBRAR</div>
+                <div id="total-amount">$0</div>
+                <small>Gama + Mano de Obra (15%)</small>
+            </div>
+
+            <button type="button" class="btn-submit" onclick="saveJob()">✅ Enviar Registro Final</button>
+        </div>
+
+        <div class="card">
+            <h2>🏆 Rendimiento</h2>
+            <div id="leaderboard"></div>
+
+            <h2>📋 Historial Reciente</h2>
+            <div style="overflow-x: auto; max-height: 400px;">
+                <table id="history-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Mecánico</th>
+                            <th>Coche</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <div class="admin-controls">
+                <button class="btn-admin" onclick="adminAction('edit')">🔐 Modificar Registro</button>
+                <button class="btn-admin btn-danger-admin" onclick="adminAction('clear')">🗑️ Borrar Todo</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const BOSS_PASSWORD = "admin123"; 
+    let jobsDatabase = JSON.parse(localStorage.getItem('ls_customs_jobs')) || [];
+
+    const categoryMultipliers = {
+        "super": 2.5, "deportivo": 1.8, "muscle": 1.3,
+        "sedan": 1.0, "compacto": 1.0, "offroad": 1.4, "moto": 0.8
+    };
+
+    // Imágenes estables de GTA5-Mods o repositorios de miniaturas
+    const vehicleImages = {
+        "T20": "https://www.reddit.com/r/gtaonline/comments/14tqn2l/its_july_8th_the_t20_turns_8_today_still_one_of/?tl=es-es",
+        "Zentorno": "https://gta-objects.com/images/gtav/vehicles/Zentorno.png",
+        "Adder": "https://gta-objects.com/images/gtav/vehicles/Adder.png",
+        "Elegy": "https://gta-objects.com/images/gtav/vehicles/ElegyRH8.png",
+        "Kuruma": "https://gta-objects.com/images/gtav/vehicles/Kuruma.png",
+        "Dominator": "https://gta-objects.com/images/gtav/vehicles/Dominator.png",
+        "Schafter": "https://gta-objects.com/images/gtav/vehicles/Schafter.png",
+        "Bati": "https://gta-objects.com/images/gtav/vehicles/Bati801.png",
+        "Kamacho": "https://gta-objects.com/images/gtav/vehicles/Kamacho.png"
+    };
+
+    function updateVehicleUI() {
+        const vehicleValue = document.getElementById('vehicle').value;
+        const vehicleKey = vehicleValue.split(':');
+        
+        // El nombre de la imagen es el que está en vehicleImages
+        const imgPath = vehicleImages[vehicleKey] || "https://via.placeholder.com/300x150?text=Coche+Desconocido";
+        document.getElementById('vehicle-img').src = imgPath;
+        
+        calculate();
+    }
+
+    function calculate() {
+        let baseSubtotal = 0;
+        const vehicleData = document.getElementById('vehicle').value.split(':');
+        const multiplier = categoryMultipliers[vehicleData] || 1.0;
+
+        document.querySelectorAll('.mod:checked').forEach(box => baseSubtotal += parseInt(box.value));
+        baseSubtotal += parseInt(document.getElementById('cosmetics').value);
+
+        let totalFinal = (baseSubtotal * multiplier) * 1.15;
+        document.getElementById('total-amount').innerText = '$' + Math.round(totalFinal).toLocaleString();
+        return Math.round(totalFinal);
+    }
+
+    function saveJob() {
+        const mechanicName = document.getElementById('employee').value.trim();
+        if (!mechanicName) return alert("⚠️ Identifícate con tu nombre IC.");
+
+        const totalEarned = calculate();
+        if (totalEarned === 0) return alert("⚠️ El presupuesto está vacío.");
+
+        const job = {
+            id: jobsDatabase.length + 1,
+            mechanic: mechanicName,
+            vehicle: document.getElementById('vehicle').options[document.getElementById('vehicle').selectedIndex].text,
+            total: totalEarned,
+            date: new Date().toLocaleString()
+        };
+
+        jobsDatabase.push(job);
+        localStorage.setItem('ls_customs_jobs', JSON.stringify(jobsDatabase));
+
+        alert("✅ Registro enviado.");
+        // Limpiar
+        document.querySelectorAll('.mod').forEach(box => box.checked = false);
+        document.getElementById('cosmetics').value = "0";
+        calculate();
+        renderStats();
+    }
+
+    function renderStats() {
+        const leaderboardDiv = document.getElementById('leaderboard');
+        const historyBody = document.querySelector('#history-table tbody');
+        leaderboardDiv.innerHTML = '';
+        historyBody.innerHTML = '';
+
+        let employeeTotals = {};
+        jobsDatabase.forEach(job => {
+            if (!employeeTotals[job.mechanic]) employeeTotals[job.mechanic] = { money: 0, count: 0 };
+            employeeTotals[job.mechanic].money += job.total;
+            employeeTotals[job.mechanic].count += 1;
+        });
+
+        let sorted = Object.keys(employeeTotals).map(n => ({
+            name: n, money: employeeTotals[n].money, jobs: employeeTotals[n].count
+        })).sort((a, b) => b.money - a.money);
+
+        sorted.forEach((emp, i) => {
+            leaderboardDiv.innerHTML += `
+                <div class="ranking-item">
+                    <div><b>#${i+1} ${emp.name}</b><br><small>${emp.jobs} trabajos</small></div>
+                    <div class="ranking-money">$${emp.money.toLocaleString()}</div>
+                </div>`;
+        });
+
+        [...jobsDatabase].reverse().slice(0, 15).forEach(job => {
+            historyBody.innerHTML += `<tr><td>${job.id}</td><td>${job.mechanic}</td><td>${job.vehicle}</td><td>$${job.total.toLocaleString()}</td></tr>`;
+        });
+    }
+
+    function adminAction(type) {
+        const pass = prompt("Introduce la clave de JEFE:");
+        if (pass === BOSS_PASSWORD) {
+            if (type === 'clear') {
+                if (confirm("¿Seguro que quieres borrar TODA la base de datos?")) {
+                    jobsDatabase = [];
+                    localStorage.removeItem('ls_customs_jobs');
+                    renderStats();
+                }
+            } else if (type === 'edit') {
+                const targetID = prompt("Introduce el ID del registro que quieres modificar:");
+                const index = jobsDatabase.findIndex(j => j.id == targetID);
+                
+                if (index !== -1) {
+                    const newAmount = prompt("Introduce el NUEVO MONTO total para el trabajo " + targetID + ":");
+                    if (newAmount && !isNaN(newAmount)) {
+                        jobsDatabase[index].total = parseInt(newAmount);
+                        localStorage.setItem('ls_customs_jobs', JSON.stringify(jobsDatabase));
+                        renderStats();
+                        alert("✅ Registro actualizado.");
+                    }
+                } else {
+                    alert("❌ ID no encontrado.");
+                }
+            }
+        } else { alert("❌ Clave incorrecta."); }
+    }
+
+    // Inicializar
+    updateVehicleUI();
+    renderStats();
+</script>
+
+</body>
+</html>
